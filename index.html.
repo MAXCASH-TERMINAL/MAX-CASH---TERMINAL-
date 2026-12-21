@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>МаксКеш — Банківський POS-термінал</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: #0b1120; color: #f8fafc; padding: 16px;
+    }
+    .device {
+      width: 100%; max-width: 390px; background: #111827; border: 1px solid #334155;
+      border-radius: 22px; padding: 20px; box-shadow: 0 24px 48px rgba(0,0,0,.55);
+    }
+    .top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 1px solid #1e293b; padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: .4px; }
+    .merchant { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .state {
+      background: #064e3b; color: #6ee7b7; border: 1px solid #10b981;
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #334155;
+      background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 14px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px;
+      font-weight: 700; cursor: pointer;
+    }
+    .pay { background: #16a34a; color: #fff; }
+    .cancel { background: #dc2626; color: #fff; }
+    .slip {
+      margin-top: 16px; padding: 14px; border-radius: 14px; display: none;
+      font-size: 13px; line-height: 1.5; background: #0f172a; border: 1px solid #334155;
+    }
+    .ok { display: block; border-color: #10b981; color: #d1fae5; }
+    .err { display: block; border-color: #ef4444; color: #fee2e2; }
+  </style>
+</head>
+<body>
+  <div class="device">
+    <div class="top">
+      <div>
+        <div class="brand">МаксКеш</div>
+        <div class="merchant">ФОП Макс Кеш • POS-ТЕРМІНАЛ</div>
+      </div>
+      <div class="state">ONLINE</div>
+    </div>
+
+    <label for="sum">Сума операції</label>
+    <input id="sum" type="number" step="0.01" placeholder="0.00" />
+
+    <label for="cardMode">Спосіб оплати карткою</label>
+    <select id="cardMode">
+      <option value="Безконтактно (NFC)">Безконтактно (NFC)</option>
+      <option value="Apple Pay / Google Pay">Apple Pay / Google Pay</option>
+      <option value="Чіп EMV (•••• 7394)">Чіп EMV (•••• 7394)</option>
+    </select>
+
+    <div class="grid">
+      <button class="pay" onclick="runTx(true)">СХВАЛИТИ</button>
+      <button class="cancel" onclick="runTx(false)">ВІДХИЛИТИ</button>
+    </div>
+
+    <div id="slip" class="slip"></div>
+  </div>
+
+  <script>
+    function runTx(ok) {
+      const sum = parseFloat(document.getElementById('sum').value);
+      const mode = document.getElementById('cardMode').value;
+      const slip = document.getElementById('slip');
+      const authCode = Math.floor(100000 + Math.random() * 900000);
+      const rrn = Math.floor(100000000000 + Math.random() * 900000000000);
+
+      if (!sum || sum <= 0) {
+        slip.className = 'slip err';
+        slip.innerHTML = '<strong>ПОМИЛКА ВВОДУ</strong><br>Вкажи коректну суму оплати.';
+        return;
+      }
+
+      if (ok) {
+        slip.className = 'slip ok';
+        slip.innerHTML =
+          '<strong>ОПЛАТУ ПІДТВЕРДЖЕНО</strong><br>' +
+          'Торговець: ФОП Макс Кеш (МаксКеш)<br>' +
+          'Сума: ' + sum.toFixed(2) + '<br>' +
+          'Метод: ' + mode + '<br>' +
+          'RRN: ' + rrn + '<br>' +
+          'Код авт.: ' + authCode;
+      } else {
+        slip.className = 'slip err';
+        slip.innerHTML =
+          '<strong>ОПЛАТУ ВІДХИЛЕНО</strong><br>' +
+          'Торговець: ФОП Макс Кеш (МаксКеш)<br>' +
+          'Сума: ' + sum.toFixed(2) + '<br>' +
+          'Метод: ' + mode + '<br>' +
+          'Код відповіді: 05 (Відмова банку)';
+      }
+    }
+  </script>
+</body>
+</html>
